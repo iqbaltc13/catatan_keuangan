@@ -5,12 +5,14 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\TelegramMessageController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
-Route::controller(LoginController::class)->group( function() {
-    Route::get('/login', 'index')->name('login');
-    Route::post('/login', 'login')->name('login.login');
+Route::controller(LoginController::class)->group(function () {
+    Route::get('/login', 'index')->name('login')->middleware('guest');
+    Route::post('/login', 'login')->name('login.login')->middleware(['guest', 'throttle:10,1']);
     Route::post('/logout', 'logout')->name('logout');
 });
 
@@ -21,12 +23,27 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/transaksi', 'index')->name('transaksi');
         Route::get('/transaksi/create', 'create')->name('transaksi.create');
         Route::post('/transaksi', 'store')->name('transaksi.store');
+       oute::get('/transaksi/import', 'import')->name('transaksi.import');
+        Route::post('/transaksi/import', 'importStore')->name('transaksi.importStore');
+        Route::get('/transaksi/template', 'template')->name('transaksi.template');
+
         Route::get('/transaksi/{id}/edit', 'edit')->name('transaksi.edit');
         Route::patch('/transaksi/{id}', 'update')->name('transaksi.update');
         Route::delete('/transaksi/{id}', 'destroy')->name('transaksi.destroy');
+    });
+    Route::controller(ReportController::class)->prefix('laporan')->group(function () {
+        Route::get('/harian', 'harian')->name('laporan.harian');
+        Route::get('/bulanan', 'bulanan')->name('laporan.bulanan');
+        Route::get('/tahunan', 'tahunan')->name('laporan.tahunan');
+    });
 
-        Route::get('/transaksi/import', 'import')->name('transaksi.import');
-        Route::post('/transaksi/import', 'importstore')->name('transaksi.importStore');
+    // Chat mentah Telegram
+    Route::prefix('telegram-messages')->name('telegram-messages.')->controller(TelegramMessageController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('parse-pending', 'parsePending')->name('parse-pending');
+        Route::get('{message}/preview', 'preview')->name('preview');
+        Route::post('{message}/parse', 'parse')->name('parse');
+        Route::post('{message}/ignore', 'ignore')->name('ignore');
     });
 
     Route::controller(DailyReportController::class)->group( function() {
@@ -45,23 +62,16 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/tahunan/{year}', 'yearlySummaryDetail')->name('tahunan.detail');
     });
 
-    Route::controller(AccountController::class)->group( function() {
-        Route::get('/account', 'index')->name('account');
-        Route::get('/account/create', 'create')->name('account.create');
-        Route::post('/account', 'store')->name('account.store');
-        Route::get('/account/{id}/edit', 'edit')->name('account.edit');
-        Route::patch('/account/{id}', 'update')->name('account.update');
-        Route::delete('/account/{id}', 'destroy')->name('account.destroy');
-    });
-
-    Route::controller(CategoryController::class)->group( function() {
-      Route::get('/category', 'index')->name('category');
-      Route::get('/category/create', 'create')->name('category.create');
-      Route::post('/category', 'store')->name('category.store');
-      Route::get('/category/{id}/edit', 'edit')->name('category.edit');
-      Route::patch('/category/{id}', 'update')->name('category.update');
-      Route::delete('/category/{id}', 'destroy')->name('category.destroy');
-    });
+    foreach (['account' => AccountController::class, 'category' => CategoryController::class] as $name => $controller) {
+        Route::controller($controller)->group(function () use ($name) {
+            Route::get("/{$name}", 'index')->name($name);
+            Route::get("/{$name}/create", 'create')->name("{$name}.create");
+            Route::post("/{$name}", 'store')->name("{$name}.store");
+            Route::get("/{$name}/{id}/edit", 'edit')->name("{$name}.edit");
+            Route::patch("/{$name}/{id}", 'update')->name("{$name}.update");
+            Route::delete("/{$name}/{id}", 'destroy')->name("{$name}.destroy");
+        });
+    }
 
 
     Route::controller(\App\Http\Controllers\ChartDetailController::class)->group(function () {

@@ -1,192 +1,64 @@
-@extends('layout')
-
+@extends('layouts.app')
 @section('title', 'Dashboard')
-
-@section('breadcumb')
-<div class="row">
-  <div class="col-sm-6"><h3 class="mb-0">Dashboard</h3></div>
-  <div class="col-sm-6">
-    <ol class="breadcrumb float-sm-end">
-      <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
-      <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-    </ol>
-  </div>
-</div>
-@endsection
+@section('page-title', 'Dashboard')
 
 @section('content')
+@if ($pendingChats > 0)
+    <div class="alert alert-info">
+        Ada <strong>{{ $pendingChats }}</strong> chat Telegram yang belum / gagal diparse.
+        <a href="{{ route('telegram-messages.index', ['status' => 'pending']) }}" class="alert-link">Lihat chat mentah</a>
+    </div>
+@endif
+
 <div class="row">
-  <div class="card">
-    <div class="card-header">
-      <h3 class="card-title">Data All Time</h3>
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <h5 class="text-muted fw-normal mt-0">Total Saldo</h5>
+            <h3 class="my-2 {{ $totalBalance < 0 ? 'text-danger' : 'text-primary' }}">{{ rupiah($totalBalance) }}</h3>
+        </div></div>
     </div>
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <h5 class="text-muted fw-normal mt-0">Pemasukan {{ now()->translatedFormat('F Y') }}</h5>
+            <h3 class="text-success my-2">{{ rupiah($monthIncome) }}</h3>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <h5 class="text-muted fw-normal mt-0">Pengeluaran {{ now()->translatedFormat('F Y') }}</h5>
+            <h3 class="text-danger my-2">{{ rupiah($monthExpense) }}</h3>
+        </div></div>
+    </div>
+</div>
+
+<div class="card">
     <div class="card-body">
-      <div class="row text-center">
-        <div class="col-md-4">
-          <p class="my-3">Total Saldo: <strong>Rp {{ number_format($totalBalance, 2, ',', '.') }}</strong></p>
-          <canvas id="balanceChart"></canvas>
+        <h4 class="header-title mb-3">Data Sepanjang Waktu</h4>
+        <div class="row text-center">
+            <div class="col-md-4 mb-3">
+                <p class="mb-2">Saldo per akun</p>
+                <canvas id="balanceChart"></canvas>
+            </div>
+            <div class="col-md-4 mb-3">
+                <p class="mb-2">Pemasukan: <strong>{{ rupiah($totalIncome) }}</strong></p>
+                <canvas id="incomeChart"></canvas>
+            </div>
+            <div class="col-md-4 mb-3">
+                <p class="mb-2">Pengeluaran: <strong>{{ rupiah($totalExpense) }}</strong></p>
+                <canvas id="expenseChart"></canvas>
+            </div>
         </div>
-        <div class="col-md-4">
-          <p class="my-3">Total Pemasukan: <strong>Rp {{ number_format($totalIncome, 2, ',', '.') }}</strong></p>
-          <canvas id="incomeChart"></canvas>
-        </div>
-        <div class="col-md-4">
-          <p class="my-3">Total Pengeluaran: <strong>Rp {{ number_format($totalExpense, 2, ',', '.') }}</strong></p>
-          <canvas id="expenseChart"></canvas>
-        </div>
-      </div>
+        <small class="text-muted">Klik irisan grafik untuk melihat daftar transaksinya.</small>
     </div>
-  </div>
 </div>
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+@include('partials.charts')
 <script>
-const chartData = @json($chartData);
-const ctx = document.getElementById('balanceChart').getContext('2d');
-
-new Chart(ctx, {
-  type: 'pie',
-  data: {
-    labels: chartData.labels,
-    ids: chartData.ids,
-    datasets: [{
-      data: chartData.data,
-      backgroundColor: [
-        'rgba(75, 192, 192, 0.2)',
-        'rgba(255, 99, 132, 0.2)',
-        'rgba(255, 206, 86, 0.2)',
-        'rgba(54, 162, 235, 0.2)',
-        'rgba(153, 102, 255, 0.2)'
-      ],
-      borderColor: [
-        'rgba(75, 192, 192, 1)',
-        'rgba(255, 99, 132, 1)',
-        'rgba(255, 206, 86, 1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(153, 102, 255, 1)'
-      ],
-      borderWidth: 1
-    }]
-  },
-  options: {
-    responsive: true,
-    onClick: function (evt, activeEls) {
-      if (activeEls.length > 0) {
-        const index = activeEls[0].index;
-        const id = this.data.ids[index];
-        const label = this.data.labels[index];
-        if (id) {
-          window.location.href = "{{ url('chart-detail') }}/account/" + id + "?scope=account";
-        } else {
-          Swal.fire('Informasi', `Akun: ${label}`, 'info');
-        }
-      }
-    }
-  }
-});
-</script>
-
-<script>
-const incomeData = @json($chartIncomeData);
-const ctxIncome = document.getElementById('incomeChart').getContext('2d');
-
-new Chart(ctxIncome, {
-  type: 'doughnut',
-  data: {
-    labels: incomeData.labels,
-    ids: incomeData.ids,
-    datasets: [{
-      data: incomeData.data,
-      backgroundColor: [
-        'rgba(255, 99, 132, 0.2)',
-        'rgba(255, 159, 64, 0.2)',
-        'rgba(255, 205, 86, 0.2)',
-        'rgba(75, 192, 192, 0.2)',
-        'rgba(54, 162, 235, 0.2)',
-        'rgba(153, 102, 255, 0.2)',
-        'rgba(201, 203, 207, 0.2)'
-      ],
-      borderColor: [
-        'rgba(255, 99, 132, 1)',
-        'rgba(255, 159, 64, 1)',
-        'rgba(255, 205, 86, 1)',
-        'rgba(75, 192, 192, 1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(153, 102, 255, 1)',
-        'rgba(201, 203, 207, 1)'
-      ],
-      borderWidth: 1
-    }]
-  },
-  options: {
-    responsive: true,
-    onClick: function (evt, activeEls) {
-      if (activeEls.length > 0) {
-        const index = activeEls[0].index;
-        const id = this.data.ids[index];
-        const label = this.data.labels[index];
-        if (id) {
-          window.location.href = "{{ url('chart-detail') }}/category/" + id + "?scope=income";
-        } else {
-          Swal.fire('Informasi', `Kategori: ${label}`, 'info');
-        }
-      }
-    }
-  }
-});
-</script>
-
-<script>
-const expenseData = @json($chartExpenseData);
-const ctxExpense = document.getElementById('expenseChart').getContext('2d');
-
-new Chart(ctxExpense, {
-  type: 'doughnut',
-  data: {
-    labels: expenseData.labels,
-    ids: expenseData.ids,
-    datasets: [{
-      data: expenseData.data,
-      backgroundColor: [
-        'rgba(255, 99, 132, 0.2)',
-        'rgba(255, 159, 64, 0.2)',
-        'rgba(255, 205, 86, 0.2)',
-        'rgba(75, 192, 192, 0.2)',
-        'rgba(54, 162, 235, 0.2)',
-        'rgba(153, 102, 255, 0.2)',
-        'rgba(201, 203, 207, 0.2)'
-      ],
-      borderColor: [
-        'rgba(255, 99, 132, 1)',
-        'rgba(255, 159, 64, 1)',
-        'rgba(255, 205, 86, 1)',
-        'rgba(75, 192, 192, 1)',
-        'rgba(54, 162, 235, 1)',
-        'rgba(153, 102, 255, 1)',
-        'rgba(201, 203, 207, 1)'
-      ],
-      borderWidth: 1
-    }]
-  },
-  options: {
-    responsive: true,
-    onClick: function (evt, activeEls) {
-      if (activeEls.length > 0) {
-        const index = activeEls[0].index;
-        const id = this.data.ids[index];
-        const label = this.data.labels[index];
-        if (id) {
-          window.location.href = "{{ url('chart-detail') }}/category/" + id + "?scope=expense";
-        } else {
-          Swal.fire('Informasi', `Kategori: ${label}`, 'info');
-        }
-      }
-    }
-  }
-});
+    const acc = @json($chartData), inc = @json($chartIncomeData), exp = @json($chartExpenseData);
+    renderDoughnut('balanceChart', acc, i => acc.ids[i] ? @json(route('transaksi')) + '?account_id=' + acc.ids[i] : null);
+    renderDoughnut('incomeChart', inc, i => inc.ids[i] ? @json(route('transaksi')) + '?type=pemasukan&category_id=' + inc.ids[i] : null);
+    renderDoughnut('expenseChart', exp, i => exp.ids[i] ? @json(route('transaksi')) + '?type=pengeluaran&category_id=' + exp.ids[i] : null);
 </script>
 @endpush
