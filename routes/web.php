@@ -23,7 +23,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/transaksi', 'index')->name('transaksi');
         Route::get('/transaksi/create', 'create')->name('transaksi.create');
         Route::post('/transaksi', 'store')->name('transaksi.store');
-       oute::get('/transaksi/import', 'import')->name('transaksi.import');
+        Route::get('/transaksi/import', 'import')->name('transaksi.import');
         Route::post('/transaksi/import', 'importStore')->name('transaksi.importStore');
         Route::get('/transaksi/template', 'template')->name('transaksi.template');
 
