@@ -8,7 +8,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('categories', function (Blueprint $t) {
-            $t->id();
+            $t->bigIncrements('id');
             $t->string('name');
             $t->string('type', 12);               // pemasukan | pengeluaran | pindah
             $t->text('descriptions')->nullable();

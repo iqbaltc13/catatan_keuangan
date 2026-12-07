@@ -8,7 +8,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('transactions', function (Blueprint $t) {
-            $t->id();
+            $t->bigIncrements('id');
             $t->date('date');
             $t->string('type', 12);                                   // pemasukan | pengeluaran | pindah
             $t->foreignId('account_id')->nullable()->constrained()->nullOnDelete();

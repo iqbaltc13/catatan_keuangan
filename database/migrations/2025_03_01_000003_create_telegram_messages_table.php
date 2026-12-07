@@ -9,7 +9,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('telegram_messages', function (Blueprint $t) {
-            $t->id();
+            $t->bigIncrements('id');
             $t->bigInteger('chat_id');
             $t->bigInteger('telegram_message_id');
             $t->bigInteger('update_id')->nullable();
