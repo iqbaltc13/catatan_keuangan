@@ -1,38 +1,44 @@
-@extends('layouts.app')
-@section('title', 'Kategori')
-@section('page-title', 'Kategori')
-
-@section('actions')
-    <a href="{{ route('category.create') }}" class="btn btn-primary"><i class="mdi mdi-plus me-1"></i>Tambah Kategori</a>
-@endsection
+@extends('layouts.auth')
+@section('title', 'Login')
 
 @section('content')
-<div class="row">
-@foreach (['pengeluaran' => 'Pengeluaran', 'pemasukan' => 'Pemasukan', 'pindah' => 'Pindah saldo'] as $type => $label)
-    <div class="col-lg-4">
-        <div class="card"><div class="card-body">
-            <h4 class="header-title mb-3">{{ $label }}</h4>
-            <table class="table table-sm table-centered mb-0">
-                @forelse ($categories[$type] ?? [] as $c)
-                    <tr>
-                        <td>
-                            <a href="{{ route('transaksi', ['category_id' => $c->id]) }}">{{ $c->name }}</a>
-                            @if ($c->descriptions) <br><small class="text-muted">{{ $c->descriptions }}</small> @endif
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a href="{{ route('category.edit', $c->id) }}" class="action-icon"><i class="mdi mdi-square-edit-outline"></i></a>
-                            <form method="POST" action="{{ route('category.destroy', $c->id) }}" class="d-inline" onsubmit="return confirm('Hapus kategori ini? Transaksi terkait menjadi tanpa kategori.')">
-                                @csrf @method('DELETE')
-                                <button class="btn btn-link action-icon p-0 border-0"><i class="mdi mdi-delete"></i></button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td class="text-muted">Belum ada kategori.</td></tr>
-                @endforelse
-            </table>
-        </div></div>
+<div class="card bg-pattern">
+    <div class="card-body p-4">
+        <div class="text-center w-75 m-auto">
+            <div class="auth-logo">
+                <a href="{{ route('login') }}" class="logo logo-dark text-center">
+                    <span class="logo-lg"><img src="{{ asset('ubold/assets/images/logo-dark.png') }}" alt="" height="22"></span>
+                </a>
+                <a href="{{ route('login') }}" class="logo logo-light text-center">
+                    <span class="logo-lg"><img src="{{ asset('ubold/assets/images/logo-light.png') }}" alt="" height="22"></span>
+                </a>
+            </div>
+            <p class="text-muted mb-4 mt-3">Masuk untuk mengelola pencatatan keuangan.</p>
+        </div>
+
+        @if (session('success')) <div class="alert alert-success">{{ session('success') }}</div> @endif
+
+        <form method="POST" action="{{ route('login.login') }}">
+            @csrf
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input class="form-control @error('email') is-invalid @enderror" type="email" id="email" name="email" value="{{ old('email') }}" required autofocus>
+                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="remember" name="remember" value="1">
+                    <label class="form-check-label" for="remember">Ingat saya</label>
+                </div>
+            </div>
+            <div class="text-center d-grid">
+                <button class="btn btn-primary" type="submit">Masuk</button>
+            </div>
+        </form>
     </div>
-@endforeach
 </div>
 @endsection
