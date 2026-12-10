@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ReportController;
@@ -46,21 +45,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('{message}/ignore', 'ignore')->name('ignore');
     });
 
-    Route::controller(DailyReportController::class)->group( function() {
-        Route::get('/bulansekarang', 'sekarang')->name('bulansekarang');
-        Route::get('/bulansekarang/{date}', 'detail')->name('bulansekarang.detail');
-
-        Route::get('/bulansekarang/kategori/{kategori}', 'kategoriBulan')->name('bulansekarang.kategori');
-        Route::get('/bulansekarang/{date}/kategori/{kategori}', 'kategoriHarian')->name('bulansekarang.detail.kategori');
-
-        Route::get('/tahunsekarang', 'yearlyReport')->name('tahunsekarang');
-        Route::get('/tahunsekarang/{year}/kategori/{kategori}', 'kategoriTahun')->name('tahunsekarang.kategori');
-        Route::get('/tahunsekarang/{month}/{year}', 'yearlyReportDetail')->name('tahunsekarang.detail');
-        Route::get('/tahunsekarang/{month}/{year}/kategori/{kategori}', 'kategoriBulanTahun')->name('tahunsekarang.kategori.bulanan');
-
-        Route::get('/tahunan', 'yearlySummary')->name('tahunan');
-        Route::get('/tahunan/{year}', 'yearlySummaryDetail')->name('tahunan.detail');
-    });
 
     foreach (['account' => AccountController::class, 'category' => CategoryController::class] as $name => $controller) {
         Route::controller($controller)->group(function () use ($name) {
@@ -74,7 +58,5 @@ Route::middleware(['auth'])->group(function () {
     }
 
 
-    Route::controller(\App\Http\Controllers\ChartDetailController::class)->group(function () {
-      Route::get('/chart-detail/{type}/{id}', 'show')->name('chart.detail');
-    });
+
 });
