@@ -43,6 +43,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('{message}/preview', 'preview')->name('preview');
         Route::post('{message}/parse', 'parse')->name('parse');
         Route::post('{message}/ignore', 'ignore')->name('ignore');
+        Route::get('{message}/edit', 'edit')->name('edit');
+        Route::patch('{message}', 'update')->name('update');
+        Route::post('{message}/reset', 'reset')->name('reset');
+        Route::post('{message}/preview-text', 'previewText')->name('preview-text');
     });
 
 

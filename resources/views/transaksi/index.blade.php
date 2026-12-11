@@ -91,7 +91,7 @@
                         <td>{{ $t->category?->name }}</td>
                         <td class="text-end {{ $t->type === 'pemasukan' ? 'text-success' : ($t->type === 'pengeluaran' ? 'text-danger' : '') }}">{{ rupiah($t->amount) }}</td>
                         <td>
-                            <span class="badge bg-{{ $srcBadge[$t->source] ?? 'secondary' }}" @if($t->telegramMessage) title="{{ $t->telegramMessage->text }}" @endif>{{ $t->source }}</span>
+                            <span class="badge bg-{{ $srcBadge[$t->source] ?? 'secondary' }}" @if($t->telegramMessage) title="{{ $t->telegramMessage->effective_text @endif>{{ $t->source }}</span>
                             @if ($t->is_locked) <i class="mdi mdi-lock-outline text-muted" title="Sudah diedit manual"></i> @endif
                         </td>
                         <td class="text-end text-nowrap">

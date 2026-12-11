@@ -27,7 +27,7 @@ class MessageParser
     /** @return array{rows: array<int,array>, skipped: array<int,array>} */
     public function parseMessage(TelegramMessage $m): array
     {
-        $lines = preg_split('/\R/u', trim((string) $m->text));
+         $lines = preg_split('/\R/u', trim((string) $m->effective_text));
         $default = $this->defaultType($m, $lines);
 
         $rows = [];

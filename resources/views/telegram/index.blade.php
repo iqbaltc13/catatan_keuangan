@@ -42,7 +42,7 @@
         <div class="table-responsive">
             <table class="table table-hover table-centered mb-0">
                 <thead class="table-light">
-                    <tr><th>Waktu</th><th>Pengirim</th><th>Isi chat</th><th>Status</th><th>Hasil</th><th style="width:190px"></th></tr>
+                    <tr><th>Waktu</th><th>Pengirim</th><th>Isi chat</th><th>Status</th><th>Hasil</th><th style="width:260px"></th></tr>
                 </thead>
                 <tbody>
                 @forelse ($messages as $m)
@@ -52,7 +52,11 @@
                             @if ($m->edited_at) <br><small class="text-muted">diedit</small> @endif
                         </td>
                         <td>{{ $m->sender_name }}</td>
-                        <td style="white-space: pre-line">{{ $m->text }}</td>
+                        <td style="white-space: pre-line">{{ $m->effective_text }}
+                            @if ($m->corrected_text !== null)
+                                <br><span class="badge bg-soft-warning text-warning" title="Teks asli: {{ $m->text }}">dikoreksi</span>
+                            @endif
+                        </td>
                         <td>
                             <span class="badge bg-{{ $badges[$m->parse_status] ?? 'secondary' }}">{{ $m->parse_status }}</span>
                             @if ($m->parse_note) <br><small class="text-muted">{{ $m->parse_note }}</small> @endif
@@ -62,6 +66,7 @@
                         </td>
                         <td class="text-end text-nowrap">
                             <button type="button" class="btn btn-sm btn-soft-info btn-preview" data-url="{{ route('telegram-messages.preview', $m) }}">Preview</button>
+                            <a href="{{ route('telegram-messages.edit', $m) }}" class="btn btn-sm btn-soft-warning">Edit</a>
                             <form method="POST" action="{{ route('telegram-messages.parse', $m) }}" class="d-inline">
                                 @csrf <button class="btn btn-sm btn-soft-primary">Parse</button>
                             </form>

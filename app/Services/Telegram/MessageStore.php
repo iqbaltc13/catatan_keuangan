@@ -34,8 +34,13 @@ class MessageStore
         if ($edited) {
             $model->edited_at = Carbon::createFromTimestamp($msg['edit_date'] ?? time());
         }
-        if (!$model->exists || $changed) {
+         if (!$model->exists || $changed) {
             $model->parse_status = 'pending';
+            if ($changed) {
+                $model->corrected_text = null;
+                $model->corrected_at = null;
+                $model->corrected_by = null;
+            }
         }
 
         $model->save();

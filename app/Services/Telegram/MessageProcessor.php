@@ -14,7 +14,7 @@ class MessageProcessor
 
     public function process(TelegramMessage $m): array
     {
-        if (trim((string) $m->text) === '') {
+        if (trim((string) $m->effective_text) === '') {
             $m->update(['parse_status' => 'ignored', 'parsed_at' => now()]);
             return ['rows' => [], 'skipped' => []];
         }

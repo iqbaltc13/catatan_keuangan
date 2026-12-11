@@ -19,7 +19,7 @@ class TransactionController extends Controller
     public function index(Request $request): View
     {
         $query = Transaction::query()
-            ->with(['account', 'targetAccount', 'category', 'telegramMessage:id,text,sender_name'])
+            ->with(['account', 'targetAccount', 'category', 'telegramMessage:id,text,corrected_text,sender_name'])
             ->when($request->from, fn ($q, $d) => $q->whereDate('date', '>=', $d))
             ->when($request->to, fn ($q, $d) => $q->whereDate('date', '<=', $d))
             ->when($request->type, fn ($q, $v) => $q->where('type', $v))
