@@ -48,7 +48,7 @@ class MessageParser
         return compact('rows', 'skipped');
     }
 
-    public function parseLine(string $line, string $type = 'pengeluaran'): ?array
+        public function parseLine(string $line, string $type = 'pengeluaran'): ?array
     {
         if (preg_match('/^\+\s*(.+)$/u', $line, $m)) {
             $type = 'pemasukan';
@@ -58,11 +58,25 @@ class MessageParser
             $line = $m[1];
         }
 
-        $re = '/^(?<head>.*?)\s+(?:rp\.?\s*)?(?<num>\d[\d.,]*)\s*(?<suffix>k|rb|ribu|jt|juta)?$/iu';
-        if (!preg_match($re, $line, $m)) {
-            return null;
+        // Format 1: nama dulu, harga di belakang  -> "Lele (2) Kg 46 K"
+        $tail = '/^(?<head>.*?)\s+(?:rp\.?\s*)?(?<num>\d[\d.,]*)\s*(?<suffix>k|rb|ribu|jt|juta)?$/iu';
+        // Format 2: harga dulu, nama di belakang  -> "296k tissue dan puzzle dan senka"
+        $lead = '/^(?:rp\.?\s*)?(?<num>\d[\d.,]*)\s*(?<suffix>k|rb|ribu|jt|juta)?\s+(?<head>.+)$/iu';
+
+        foreach ([$tail, $lead] as $re) {
+            if (preg_match($re, $line, $m)) {
+                $row = $this->buildRow($m, $type);
+                if ($row) {
+                    return $row;
+                }
+            }
         }
 
+        return null;
+    }
+
+    private function buildRow(array $m, string $type): ?array
+    {
         $suffix = $m['suffix'] ?? '';
         $amount = AmountParser::toRupiah($m['num'], $suffix ?: null);
         if (!$amount || ($suffix === '' && $amount < config('telegram.min_plain_amount', 500))) {
