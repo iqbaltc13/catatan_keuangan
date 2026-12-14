@@ -20,8 +20,9 @@ class LoginController extends Controller
             'email'    => ['required', 'email'],
             'password' => ['required'],
         ]);
+        $credentials = $request->only('email', 'password') + ['is_active' => true];
 
-        if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
             return redirect()->intended('/')->with('success', 'Selamat datang kembali!');
         }

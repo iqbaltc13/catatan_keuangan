@@ -61,6 +61,15 @@ Route::middleware(['auth'])->group(function () {
         });
     }
 
+    Route::middleware('admin')->controller(UserController::class)->group(function () {
+        Route::get('/users', 'index')->name('users');
+        Route::get('/users/create', 'create')->name('users.create');
+        Route::post('/users', 'store')->name('users.store');
+        Route::get('/users/{id}/edit', 'edit')->name('users.edit');
+        Route::patch('/users/{id}', 'update')->name('users.update');
+        Route::delete('/users/{id}', 'destroy')->name('users.destroy');
+    });
+
 
 
 });

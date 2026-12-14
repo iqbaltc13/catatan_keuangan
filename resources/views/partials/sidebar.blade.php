@@ -2,7 +2,7 @@
     $inTrx  = request()->routeIs('transaksi*');
     $inLap  = request()->routeIs('laporan.*');
     $inTg   = request()->routeIs('telegram-messages.*');
-    $inSet  = request()->routeIs('account*', 'category*');
+    $inSet  = request()->routeIs('account*', 'category*', 'users*');
     $inDash = !($inTrx || $inLap || $inTg || $inSet);
     $act = fn (bool $on) => $on ? 'active' : '';
 @endphp
@@ -72,6 +72,9 @@
                             <ul class="nav flex-column">
                                 <li class="nav-item"><a class="nav-link {{ $act(request()->routeIs('account*')) }}" href="{{ route('account') }}">Penyimpanan / Akun</a></li>
                                 <li class="nav-item"><a class="nav-link {{ $act(request()->routeIs('category*')) }}" href="{{ route('category') }}">Kategori</a></li>
+                                @if (auth()->user()->isAdmin())
+                                    <li class="nav-item"><a class="nav-link {{ $act(request()->routeIs('users*')) }}" href="{{ route('users') }}">Manajemen User</a></li>
+                                @endif
                             </ul>
                         </div>
                     </div>
