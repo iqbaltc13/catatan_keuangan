@@ -106,9 +106,12 @@ class ReportController extends Controller
         return [
             'labels' => $rows->pluck('name'),
             'data'   => $rows->pluck('total')->map(fn ($v) => (int) $v),
-            'links'  => $rows->map(fn ($r) => $r->category_id
-                ? route('transaksi', ['category_id' => $r->category_id, 'from' => $range[0] > '1900-01-01' ? $range[0] : null, 'to' => $range[0] > '1900-01-01' ? $range[1] : null])
-                : null),
+            'links'  => $rows->map(fn ($r) => route('transaksi', [
+                'category_id' => $r->category_id ?? 'none',
+                'type'        => $type,
+                'from'        => $bounded ? $range[0] : null,
+                'to'          => $bounded ? $range[1] : null,
+            ])),
         ];
     }
 }

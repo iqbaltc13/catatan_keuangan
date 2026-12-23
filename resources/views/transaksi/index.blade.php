@@ -41,6 +41,7 @@
             <div class="col-md-2">
                 <select name="category_id" class="form-select">
                     <option value="">Semua kategori</option>
+                    <option value="none" @selected(($filters['category_id'] ?? '') === 'none')>- Tanpa kategori -</option>
                     @foreach ($categories as $c)
                         <option value="{{ $c->id }}" @selected(($filters['category_id'] ?? '') == $c->id)>{{ $c->name }} ({{ $c->type }})</option>
                     @endforeach

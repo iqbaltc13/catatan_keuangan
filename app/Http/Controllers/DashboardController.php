@@ -44,7 +44,7 @@ class DashboardController extends Controller
         return [
             'labels' => $rows->pluck('name'),
             'data'   => $rows->pluck('total')->map(fn ($v) => (int) $v),
-            'ids'    => $rows->pluck('category_id'),
+            'ids'    => $rows->pluck('category_id')->map(fn ($v) => $v ?? 'none'),
         ];
     }
 }

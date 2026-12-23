@@ -24,7 +24,9 @@ class TransactionController extends Controller
             ->when($request->to, fn ($q, $d) => $q->whereDate('date', '<=', $d))
             ->when($request->type, fn ($q, $v) => $q->where('type', $v))
             ->when($request->account_id, fn ($q, $v) => $q->where(fn ($w) => $w->where('account_id', $v)->orWhere('target_account_id', $v)))
-            ->when($request->category_id, fn ($q, $v) => $q->where('category_id', $v))
+            ->when($request->category_id, fn ($q, $v) => $v === 'none'
+                ? $q->whereNull('category_id')
+                : $q->where('category_id', $v))
             ->when($request->source, fn ($q, $v) => $q->where('source', $v))
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('title', 'ilike', "%{$s}%")->orWhere('descriptions', 'ilike', "%{$s}%")));
