@@ -7,6 +7,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="shortcut icon" href="{{ asset('ubold/assets/images/favicon.ico') }}">
     @include('partials.head-css')
+    <style>
+        .table-striped { --bs-table-striped-bg: #eef3f8; }                        /* warna baris selang-seling */
+        [data-bs-theme="dark"] .table-striped { --bs-table-striped-bg: #2a3340; } /* mode gelap */
+    </style>
     @stack('styles')
 </head>
 
