@@ -100,7 +100,7 @@
             out.className = 'mb-3';
 
             if (data.rows.length) {
-                const table = el('table', undefined, 'table table-sm mb-2');
+                const table = el('table', undefined, 'table table-sm table-striped mb-2');
                 const head = el('tr');
                 ['Baris', 'Tipe', 'Nama', 'Qty', 'Jumlah'].forEach(h => head.appendChild(el('th', h)));
                 table.appendChild(head);

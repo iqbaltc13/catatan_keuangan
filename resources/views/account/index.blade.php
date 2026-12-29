@@ -10,7 +10,7 @@
 <div class="card">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-hover table-centered mb-0">
+            <table class="table table-striped table-hover table-centered mb-0">
                 <thead class="table-light">
                     <tr><th>Nama</th><th>Keterangan</th><th class="text-end">Saldo awal</th><th class="text-end">Saldo saat ini</th><th style="width:100px"></th></tr>
                 </thead>

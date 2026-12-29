@@ -40,7 +40,7 @@
         </form>
 
         <div class="table-responsive">
-            <table class="table table-hover table-centered mb-0">
+            <table class="table table-striped table-hover table-centered mb-0">
                 <thead class="table-light">
                     <tr><th>Waktu</th><th>Pengirim</th><th>Isi chat</th><th>Status</th><th>Hasil</th><th style="width:260px"></th></tr>
                 </thead>
@@ -124,7 +124,7 @@
                 const data = await res.json();
                 body.replaceChildren();
 
-                const table = el('table', undefined, 'table table-sm');
+                const table = el('table', undefined, 'table table-sm table-striped');
                 const head = el('tr');
                 ['Baris', 'Tipe', 'Nama', 'Qty', 'Jumlah'].forEach(h => head.appendChild(el('th', h)));
                 table.appendChild(head);

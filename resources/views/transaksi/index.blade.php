@@ -68,7 +68,7 @@
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover table-centered mb-0">
+            <table class="table table-striped table-hover table-centered mb-0">
                 <thead class="table-light">
                     <tr>
                         <th>Tanggal</th><th>Tipe</th><th>Nama / Keterangan</th><th>Akun</th><th>Kategori</th>

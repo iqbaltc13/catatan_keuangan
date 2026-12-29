@@ -44,7 +44,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover table-centered mb-0">
+                    <table class="table table-striped table-hover table-centered mb-0">
                         <thead class="table-light">
                             <tr><th>Periode</th><th class="text-end">Pemasukan</th><th class="text-end">Pengeluaran</th><th class="text-end">Selisih</th></tr>
                         </thead>

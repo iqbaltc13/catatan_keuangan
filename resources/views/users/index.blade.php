@@ -18,7 +18,7 @@
         </form>
 
         <div class="table-responsive">
-            <table class="table table-hover table-centered mb-0">
+            <table class="table table-striped table-hover table-centered mb-0">
                 <thead class="table-light">
                     <tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Dibuat</th><th style="width:100px"></th></tr>
                 </thead>
