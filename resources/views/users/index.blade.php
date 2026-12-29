@@ -10,6 +10,7 @@
 <div class="card">
     <div class="card-body">
         <form method="GET" class="row g-2 mb-3">
+            @include('partials.table-state')
             <div class="col-md-4"><input type="search" name="search" class="form-control" placeholder="Cari nama / email..." value="{{ $search }}"></div>
             <div class="col-md-2 d-flex gap-1">
                 <button class="btn btn-dark flex-fill">Cari</button>
@@ -17,14 +18,25 @@
             </div>
         </form>
 
+        <div class="mb-2">@include('partials.table-length')</div>
+
         <div class="table-responsive">
-            <table class="table table-striped table-hover table-centered mb-0">
+            <table class="table table-striped table table-hover table-centered mb-0">
                 <thead class="table-light">
-                    <tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Dibuat</th><th style="width:100px"></th></tr>
+                    <tr>
+                        <th style="width:50px">No</th>
+                        <x-sort-th col="name" label="Nama" />
+                        <x-sort-th col="email" label="Email" />
+                        <x-sort-th col="role" label="Role" />
+                        <x-sort-th col="status" label="Status" />
+                        <x-sort-th col="created" label="Dibuat" />
+                        <th style="width:100px"></th>
+                    </tr>
                 </thead>
                 <tbody>
                 @forelse ($users as $u)
                     <tr>
+                        <td class="text-muted">{{ $users->firstItem() + $loop->index }}</td>
                         <td>{{ $u->name }} @if ($u->id === auth()->id()) <span class="badge bg-soft-primary text-primary">Anda</span> @endif</td>
                         <td>{{ $u->email }}</td>
                         <td><span class="badge bg-{{ $u->isAdmin() ? 'danger' : 'secondary' }}">{{ $u->role }}</span></td>
@@ -41,13 +53,13 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada user.</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada user.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
 
-        <div class="mt-3">{{ $users->links('pagination::bootstrap-5') }}</div>
+        @include('partials.table-footer', ['paginator' => $users])
     </div>
 </div>
 @endsection

@@ -44,25 +44,33 @@
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover table-centered mb-0">
+                    <table class="table table-striped table table-hover table-centered mb-0">
                         <thead class="table-light">
-                            <tr><th>Periode</th><th class="text-end">Pemasukan</th><th class="text-end">Pengeluaran</th><th class="text-end">Selisih</th></tr>
+                            <tr>
+                                <th style="width:50px">No</th>
+                                <x-sort-th col="period" label="Periode" />
+                                <x-sort-th col="income" label="Pemasukan" class="text-end" />
+                                <x-sort-th col="expense" label="Pengeluaran" class="text-end" />
+                                <x-sort-th col="net" label="Selisih" class="text-end" />
+                            </tr>
                         </thead>
                         <tbody>
                         @forelse ($rows as $r)
                             <tr>
+                                <td class="text-muted">{{ $loop->iteration }}</td>
                                 <td><a href="{{ $r['link'] }}">{{ $r['label'] }}</a></td>
                                 <td class="text-end text-success">{{ rupiah($r['income']) }}</td>
                                 <td class="text-end text-danger">{{ rupiah($r['expense']) }}</td>
-                                <td class="text-end">{{ rupiah($r['income'] - $r['expense']) }}</td>
+                                <td class="text-end">{{ rupiah($r['net']) }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="text-center text-muted py-4">Belum ada data.</td></tr>
+                            <tr><td colspan="5" class="text-center text-muted py-4">Belum ada data.</td></tr>
                         @endforelse
                         </tbody>
                         @if ($rows->isNotEmpty())
                             <tfoot>
                                 <tr class="fw-bold">
+                                    <td></td>
                                     <td>Total</td>
                                     <td class="text-end">{{ rupiah($income) }}</td>
                                     <td class="text-end">{{ rupiah($expense) }}</td>
@@ -92,7 +100,7 @@
 @push('scripts')
 @include('partials.charts')
 <script>
-    const rows = @json($rows->values());
+    const rows = @json($chartRows->values());
     const bar = document.getElementById('barChart');
     if (bar) {
         new Chart(bar, {

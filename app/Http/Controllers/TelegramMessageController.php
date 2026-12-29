@@ -6,21 +6,32 @@ use App\Models\TelegramMessage;
 use App\Services\Telegram\MessageParser;
 use App\Services\Telegram\MessageProcessor;
 use Illuminate\Http\Request;
+use App\Support\TableQuery;
+
 
 
 class TelegramMessageController extends Controller
 {
+    private const SORT = [
+        'date'   => 'telegram_messages.message_date',
+        'sender' => 'lower(telegram_messages.sender_name)',
+        'text'   => 'lower(coalesce(telegram_messages.corrected_text, telegram_messages.text))',
+        'status' => 'telegram_messages.parse_status',
+        'result' => '(select count(*) from transactions t where t.telegram_message_id = telegram_messages.id and t.deleted_at is null)',
+    ];
+
     public function index(Request $request)
     {
-        $messages = TelegramMessage::query()
+        $query = TelegramMessage::query()
             ->withCount('transactions')
             ->when($request->status, fn ($q, $s) => $q->where('parse_status', $s))
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('text', 'ilike', "%{$s}%")->orWhere('corrected_text', 'ilike', "%{$s}%")))
             ->when($request->from, fn ($q, $d) => $q->whereDate('message_date', '>=', $d))
-            ->when($request->to, fn ($q, $d) => $q->whereDate('message_date', '<=', $d))
-            ->orderByDesc('message_date')
-            ->paginate(30)
+            ->when($request->to, fn ($q, $d) => $q->whereDate('message_date', '<=', $d));
+
+        $messages = TableQuery::sort($query, $request, self::SORT, 'date', 'desc', 'telegram_messages.id desc')
+            ->paginate(TableQuery::perPage($request))
             ->withQueryString();
 
         return view('telegram.index', [

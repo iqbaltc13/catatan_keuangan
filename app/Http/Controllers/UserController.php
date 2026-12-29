@@ -5,16 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Support\TableQuery;
+
+
 
 class UserController extends Controller
 {
+    private const SORT = [
+        'name'    => 'lower(users.name)',
+        'email'   => 'lower(users.email)',
+        'role'    => 'users.role',
+        'status'  => 'users.is_active',
+        'created' => 'users.created_at',
+    ];
+
     public function index(Request $request)
     {
-        $users = User::query()
+        $query = User::query()
             ->when($request->search, fn ($q, $s) => $q->where(fn ($w) => $w
-                ->where('name', 'ilike', "%{$s}%")->orWhere('email', 'ilike', "%{$s}%")))
-            ->orderBy('name')
-            ->paginate(20)
+                ->where('name', 'ilike', "%{$s}%")->orWhere('email', 'ilike', "%{$s}%")));
+
+        $users = TableQuery::sort($query, $request, self::SORT, 'name', 'asc', 'users.id asc')
+            ->paginate(TableQuery::perPage($request))
             ->withQueryString();
 
         return view('users.index', ['users' => $users, 'search' => $request->search]);

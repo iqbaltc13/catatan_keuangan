@@ -7,18 +7,41 @@
 @endsection
 
 @section('content')
-<div class="row">
-@foreach (['pengeluaran' => 'Pengeluaran', 'pemasukan' => 'Pemasukan', 'pindah' => 'Pindah saldo'] as $type => $label)
-    <div class="col-lg-4">
-        <div class="card"><div class="card-body">
-            <h4 class="header-title mb-3">{{ $label }}</h4>
-            <table class="table table-sm table-centered mb-0">
-                @forelse ($categories[$type] ?? [] as $c)
+@php $typeBadge = ['pengeluaran' => 'danger', 'pemasukan' => 'success', 'pindah' => 'info']; @endphp
+<div class="card">
+    <div class="card-body">
+        <form method="GET" class="row g-2 mb-3">
+            @include('partials.table-state')
+            <div class="col-md-3">
+                <select name="type" class="form-select" onchange="this.form.submit()">
+                    <option value="">Semua tipe</option>
+                    @foreach (['pengeluaran' => 'Pengeluaran', 'pemasukan' => 'Pemasukan', 'pindah' => 'Pindah saldo'] as $v => $l)
+                        <option value="{{ $v }}" @selected($type === $v)>{{ $l }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </form>
+
+        <div class="mb-2">@include('partials.table-length')</div>
+
+        <div class="table-responsive">
+            <table class="table table-striped table table-hover table-centered mb-0">
+                <thead class="table-light">
                     <tr>
-                        <td>
-                            <a href="{{ route('transaksi', ['category_id' => $c->id]) }}">{{ $c->name }}</a>
-                            @if ($c->descriptions) <br><small class="text-muted">{{ $c->descriptions }}</small> @endif
-                        </td>
+                        <th style="width:50px">No</th>
+                        <x-sort-th col="name" label="Nama" />
+                        <x-sort-th col="type" label="Tipe" />
+                        <x-sort-th col="descriptions" label="Keterangan" />
+                        <th style="width:100px"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                @forelse ($categories as $c)
+                    <tr>
+                        <td class="text-muted">{{ $categories->firstItem() + $loop->index }}</td>
+                        <td><a href="{{ route('transaksi', ['category_id' => $c->id]) }}">{{ $c->name }}</a></td>
+                        <td><span class="badge bg-{{ $typeBadge[$c->type] ?? 'secondary' }}">{{ $c->type }}</span></td>
+                        <td>{{ $c->descriptions }}</td>
                         <td class="text-end text-nowrap">
                             <a href="{{ route('category.edit', $c->id) }}" class="action-icon"><i class="mdi mdi-square-edit-outline"></i></a>
                             <form method="POST" action="{{ route('category.destroy', $c->id) }}" class="d-inline" onsubmit="return confirm('Hapus kategori ini? Transaksi terkait menjadi tanpa kategori.')">
@@ -28,11 +51,13 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td class="text-muted">Belum ada kategori.</td></tr>
+                    <tr><td colspan="5" class="text-center text-muted py-4">Belum ada kategori.</td></tr>
                 @endforelse
+                </tbody>
             </table>
-        </div></div>
+        </div>
+
+        @include('partials.table-footer', ['paginator' => $categories])
     </div>
-@endforeach
 </div>
 @endsection

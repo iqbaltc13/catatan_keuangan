@@ -7,14 +7,27 @@ use App\Models\Transaction;
 use App\Support\AmountParser;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Support\TableQuery;
+
+
 
 class AccountController extends Controller
 {
-    public function index()
-    {
-        return view('account.index', ['accounts' => Account::withBalances()->get()]);
-    }
+    private const SORT = [
+        'name'         => 'lower(accounts.name)',
+        'descriptions' => 'lower(accounts.descriptions)',
+        'opening'      => 'accounts.opening_balance',
+        'balance'      => 'balance',
+    ];
 
+    public function index(Request $request)
+    {
+        $accounts = TableQuery::sort(Account::withBalances(), $request, self::SORT, 'name', 'asc', 'accounts.id asc')
+            ->paginate(TableQuery::perPage($request))
+            ->withQueryString();
+
+        return view('account.index', ['accounts' => $accounts]);
+    }
     public function create()
     {
         return view('account.form', ['account' => null]);

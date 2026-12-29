@@ -20,6 +20,7 @@
         </div>
 
         <form method="GET" class="row g-2 mb-3">
+            @include('partials.table-state')
             <div class="col-md-2"><input type="date" name="from" class="form-control" value="{{ $filters['from'] ?? '' }}" title="Dari tanggal"></div>
             <div class="col-md-2"><input type="date" name="to" class="form-control" value="{{ $filters['to'] ?? '' }}" title="Sampai tanggal"></div>
             <div class="col-md-2">
@@ -62,22 +63,33 @@
             </div>
         </form>
 
-        <div class="mb-2 text-muted">
-            Sesuai filter &mdash; pemasukan: <strong class="text-success">{{ rupiah($totalIncome) }}</strong>,
-            pengeluaran: <strong class="text-danger">{{ rupiah($totalExpense) }}</strong>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+            @include('partials.table-length')
+            <div class="text-muted">
+                Sesuai filter &mdash; pemasukan: <strong class="text-success">{{ rupiah($totalIncome) }}</strong>,
+                pengeluaran: <strong class="text-danger">{{ rupiah($totalExpense) }}</strong>
+            </div>
         </div>
 
         <div class="table-responsive">
             <table class="table table-striped table-hover table-centered mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Tanggal</th><th>Tipe</th><th>Nama / Keterangan</th><th>Akun</th><th>Kategori</th>
-                        <th class="text-end">Jumlah</th><th>Sumber</th><th style="width:100px"></th>
+                        <th style="width:50px">No</th>
+                        <x-sort-th col="date" label="Tanggal" />
+                        <x-sort-th col="type" label="Tipe" />
+                        <x-sort-th col="title" label="Nama / Keterangan" />
+                        <x-sort-th col="account" label="Akun" />
+                        <x-sort-th col="category" label="Kategori" />
+                        <x-sort-th col="amount" label="Jumlah" class="text-end" />
+                        <x-sort-th col="source" label="Sumber" />
+                        <th style="width:100px"></th>
                     </tr>
                 </thead>
                 <tbody>
                 @forelse ($transactions as $t)
                     <tr>
+                        <td class="text-muted">{{ $transactions->firstItem() + $loop->index }}</td>
                         <td class="text-nowrap">{{ $t->date->format('d/m/Y') }}</td>
                         <td><span class="badge bg-{{ $typeBadge[$t->type] ?? 'secondary' }}">{{ $t->type }}</span></td>
                         <td>
@@ -92,7 +104,7 @@
                         <td>{{ $t->category?->name }}</td>
                         <td class="text-end {{ $t->type === 'pemasukan' ? 'text-success' : ($t->type === 'pengeluaran' ? 'text-danger' : '') }}">{{ rupiah($t->amount) }}</td>
                         <td>
-                            <span class="badge bg-{{ $srcBadge[$t->source] ? $srcBadge[$t->source] : 'secondary' }}" @if($t->telegramMessage) title="{{ $t->telegramMessage->effective_text }}" @endif >{{ $t->source }}</span>
+                            <span class="badge bg-{{ $srcBadge[$t->source] ?? 'secondary' }}" @if($t->telegramMessage) title="{{ $t->telegramMessage->effective_text }}" @endif>{{ $t->source }}</span>
                             @if ($t->is_locked) <i class="mdi mdi-lock-outline text-muted" title="Sudah diedit manual"></i> @endif
                         </td>
                         <td class="text-end text-nowrap">
@@ -104,13 +116,13 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="text-center text-muted py-4">Belum ada transaksi.</td></tr>
+                    <tr><td colspan="9" class="text-center text-muted py-4">Belum ada transaksi.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
 
-        <div class="mt-3">{{ $transactions->links('pagination::bootstrap-5') }}</div>
+        @include('partials.table-footer', ['paginator' => $transactions])
     </div>
 </div>
 @endsection

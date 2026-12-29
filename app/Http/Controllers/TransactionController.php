@@ -13,9 +13,20 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Support\TableQuery;
 
 class TransactionController extends Controller
 {
+    private const SORT = [
+        'date'     => 'transactions.date',
+        'type'     => 'transactions.type',
+        'title'    => 'lower(coalesce(transactions.title, transactions.descriptions))',
+        'account'  => '(select lower(a.name) from accounts a where a.id = transactions.account_id)',
+        'category' => '(select lower(c.name) from categories c where c.id = transactions.category_id)',
+        'amount'   => 'transactions.amount',
+        'source'   => 'transactions.source',
+    ];
+
     public function index(Request $request): View
     {
         $query = Transaction::query()
@@ -32,7 +43,8 @@ class TransactionController extends Controller
                 ->where('title', 'ilike', "%{$s}%")->orWhere('descriptions', 'ilike', "%{$s}%")));
 
         return view('transaksi.index', [
-            'transactions' => (clone $query)->orderByDesc('date')->orderByDesc('id')->paginate(30)->withQueryString(),
+            'transactions' => TableQuery::sort(clone $query, $request, self::SORT, 'date', 'desc', 'transactions.id desc')
+                                ->paginate(TableQuery::perPage($request))->withQueryString(),
             'totalIncome'  => (clone $query)->where('type', Transaction::IN)->sum('amount'),
             'totalExpense' => (clone $query)->where('type', Transaction::OUT)->sum('amount'),
             'filters'      => $request->only('from', 'to', 'type', 'account_id', 'category_id', 'source', 'search'),

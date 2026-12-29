@@ -6,14 +6,25 @@ use App\Models\Category;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Support\TableQuery;
 
 class CategoryController extends Controller
 {
-    public function index()
+    private const SORT = [
+        'name'         => 'lower(categories.name)',
+        'type'         => 'categories.type',
+        'descriptions' => 'lower(categories.descriptions)',
+    ];
+
+    public function index(Request $request)
     {
-        return view('category.index', [
-            'categories' => Category::orderBy('type')->orderBy('name')->get()->groupBy('type'),
-        ]);
+        $query = Category::query()->when($request->type, fn ($q, $t) => $q->where('type', $t));
+
+        $categories = TableQuery::sort($query, $request, self::SORT, 'type', 'asc', 'categories.name asc')
+            ->paginate(TableQuery::perPage($request))
+            ->withQueryString();
+
+        return view('category.index', ['categories' => $categories, 'type' => $request->type]);
     }
 
     public function create()

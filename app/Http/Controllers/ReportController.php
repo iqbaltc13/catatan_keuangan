@@ -65,20 +65,32 @@ class ReportController extends Controller
 
     private function render(string $title, string $route, Collection $rows, array $range, ?array $picker, string $unit): View
     {
+        $rows = $rows->values()->map(fn ($r, $i) => $r + ['order' => $i, 'net' => $r['income'] - $r['expense']]);
+
+        // pengurutan tabel (grafik tetap kronologis)
+        $sortable = ['period' => 'order', 'income' => 'income', 'expense' => 'expense', 'net' => 'net'];
+        $request = request();
+        $key = $request->input('sort');
+        $custom = is_string($key) && isset($sortable[$key]);
+        $key = $custom ? $key : 'period';
+        $dir = $custom ? ($request->input('dir') === 'desc' ? 'desc' : 'asc') : 'asc';
+        $request->attributes->set('sort_key', $key);
+        $request->attributes->set('sort_dir', $dir);
+
         return view('laporan.index', [
-            'title'   => $title,
-            'route'   => $route,
-            'picker'  => $picker,
-            'unit'    => $unit,
-            'rows'    => $rows,
-            'income'  => $rows->sum('income'),
-            'expense' => $rows->sum('expense'),
-            'range'   => $range,
+            'title'             => $title,
+            'route'             => $route,
+            'picker'            => $picker,
+            'unit'              => $unit,
+            'rows'              => $rows->sortBy($sortable[$key], SORT_REGULAR, $dir === 'desc')->values(),
+            'chartRows'         => $rows,
+            'income'            => $rows->sum('income'),
+            'expense'           => $rows->sum('expense'),
+            'range'             => $range,
             'incomeByCategory'  => $this->byCategory(Transaction::IN, $range),
             'expenseByCategory' => $this->byCategory(Transaction::OUT, $range),
         ]);
     }
-
     private function buckets(string $expr, array $range): Collection
     {
         return Transaction::query()

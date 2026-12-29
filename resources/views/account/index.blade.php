@@ -9,14 +9,24 @@
 @section('content')
 <div class="card">
     <div class="card-body">
+        <div class="mb-2">@include('partials.table-length')</div>
+
         <div class="table-responsive">
-            <table class="table table-striped table-hover table-centered mb-0">
+            <table class="table table-striped table table-hover table-centered mb-0">
                 <thead class="table-light">
-                    <tr><th>Nama</th><th>Keterangan</th><th class="text-end">Saldo awal</th><th class="text-end">Saldo saat ini</th><th style="width:100px"></th></tr>
+                    <tr>
+                        <th style="width:50px">No</th>
+                        <x-sort-th col="name" label="Nama" />
+                        <x-sort-th col="descriptions" label="Keterangan" />
+                        <x-sort-th col="opening" label="Saldo awal" class="text-end" />
+                        <x-sort-th col="balance" label="Saldo saat ini" class="text-end" />
+                        <th style="width:100px"></th>
+                    </tr>
                 </thead>
                 <tbody>
                 @forelse ($accounts as $a)
                     <tr>
+                        <td class="text-muted">{{ $accounts->firstItem() + $loop->index }}</td>
                         <td><a href="{{ route('transaksi', ['account_id' => $a->id]) }}">{{ $a->name }}</a></td>
                         <td>{{ $a->descriptions }}</td>
                         <td class="text-end">{{ rupiah($a->opening_balance) }}</td>
@@ -30,11 +40,13 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-muted py-4">Belum ada akun.</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4">Belum ada akun.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
+
+        @include('partials.table-footer', ['paginator' => $accounts])
         <small class="text-muted">Saldo saat ini = saldo awal + pemasukan - pengeluaran - pindah keluar + pindah masuk (dihitung otomatis).</small>
     </div>
 </div>
