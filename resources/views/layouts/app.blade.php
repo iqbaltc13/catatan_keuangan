@@ -54,6 +54,7 @@
 
     <script src="{{ asset('ubold/assets/js/vendor.min.js') }}"></script>
     <script src="{{ asset('ubold/assets/js/app.min.js') }}"></script>
+    @include('partials.ajax-table')
     @stack('scripts')
 </body>
 </html>

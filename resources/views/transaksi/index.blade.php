@@ -19,7 +19,7 @@
             <a href="{{ route('transaksi', ['from' => now()->startOfMonth()->toDateString(), 'to' => now()->endOfMonth()->toDateString()]) }}" class="btn btn-xs btn-light">Bulan ini</a>
         </div>
 
-        <form method="GET" class="row g-2 mb-3">
+        <form method="GET" class="row g-2 mb-3 data-ajax-form">
             @include('partials.table-state')
             <div class="col-md-2"><input type="date" name="from" class="form-control" value="{{ $filters['from'] ?? '' }}" title="Dari tanggal"></div>
             <div class="col-md-2"><input type="date" name="to" class="form-control" value="{{ $filters['to'] ?? '' }}" title="Sampai tanggal"></div>
@@ -62,12 +62,13 @@
                 <a href="{{ route('transaksi') }}" class="btn btn-light">Reset</a>
             </div>
         </form>
-
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-            @include('partials.table-length')
-            <div class="text-muted">
-                Sesuai filter &mdash; pemasukan: <strong class="text-success">{{ rupiah($totalIncome) }}</strong>,
-                pengeluaran: <strong class="text-danger">{{ rupiah($totalExpense) }}</strong>
+        <div data-ajax-table>
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                @include('partials.table-length')
+                <div class="text-muted">
+                    Sesuai filter &mdash; pemasukan: <strong class="text-success">{{ rupiah($totalIncome) }}</strong>,
+                    pengeluaran: <strong class="text-danger">{{ rupiah($totalExpense) }}</strong>
+                </div>
             </div>
         </div>
 

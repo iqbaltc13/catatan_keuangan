@@ -9,7 +9,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form method="GET" class="row g-2 mb-3">
+        <form method="GET" class="row g-2 mb-3 data-ajax-form">
             @include('partials.table-state')
             <div class="col-md-4"><input type="search" name="search" class="form-control" placeholder="Cari nama / email..." value="{{ $search }}"></div>
             <div class="col-md-2 d-flex gap-1">
@@ -18,7 +18,9 @@
             </div>
         </form>
 
-        <div class="mb-2">@include('partials.table-length')</div>
+        <div data-ajax-table>
+            <div data-ajax-form class="mb-2">@include('partials.table-length')</div>
+
 
         <div class="table-responsive">
             <table class="table table-striped table table-hover table-centered mb-0">
@@ -60,6 +62,7 @@
         </div>
 
         @include('partials.table-footer', ['paginator' => $users])
+        </div>
     </div>
 </div>
 @endsection

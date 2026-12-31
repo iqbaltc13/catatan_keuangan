@@ -9,7 +9,9 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <div class="mb-2">@include('partials.table-length')</div>
+        <div data-ajax-table>
+            <div class="mb-2">@include('partials.table-length')</div>
+
 
         <div class="table-responsive">
             <table class="table table-striped table table-hover table-centered mb-0">
@@ -47,6 +49,7 @@
         </div>
 
         @include('partials.table-footer', ['paginator' => $accounts])
+        </div>
         <small class="text-muted">Saldo saat ini = saldo awal + pemasukan - pengeluaran - pindah keluar + pindah masuk (dihitung otomatis).</small>
     </div>
 </div>

@@ -4,7 +4,7 @@
 
 @section('actions')
     @if ($picker)
-        <form method="GET" action="{{ route($route) }}" class="d-flex gap-2">
+        <form method="GET" action="{{ route($route) }}" class="d-flex gap-2 data-ajax-form">
             <input type="{{ $picker['type'] }}" name="{{ $picker['name'] }}" value="{{ $picker['value'] }}" class="form-control"
                    @if ($picker['type'] === 'number') min="2000" max="2100" style="width:110px" @endif>
             <button class="btn btn-dark">Tampilkan</button>
@@ -41,7 +41,7 @@
             </div>
         </div>
 
-        <div class="card">
+        <div class="card" data-ajax-table>
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table table-striped table table-hover table-centered mb-0">
